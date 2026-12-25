@@ -1,0 +1,16 @@
+[versions]
+# The oldest supported line. Boot 4.0 ships HttpClient 5.5, which cannot expose the finished pool.
+spring-boot = "4.1.4"
+spotless = "8.12.0"
+google-java-format = "2.0.0"
+
+[libraries]
+spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+
+# Versions below come from the Spring Boot BOM.
+spring-boot-autoconfigure = { module = "org.springframework.boot:spring-boot-autoconfigure" }
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+
+[plugins]
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
