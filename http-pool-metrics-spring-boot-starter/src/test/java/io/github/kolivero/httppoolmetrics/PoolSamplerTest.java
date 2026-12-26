@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.apache.hc.client5.http.HttpRoute;
@@ -50,8 +51,7 @@ class PoolSamplerTest {
 
     await()
         .untilAsserted(() ->
-            assertThat(sampler.sample(List.of(pool)))
-                .containsOnly(entry("localhost", new PoolSample(5, 15, 5))));
+            assertThat(sample(pool)).containsOnly(entry("localhost", new PoolSample(5, 15, 5))));
   }
 
   @Test
@@ -64,7 +64,7 @@ class PoolSamplerTest {
 
     await()
         .untilAsserted(() ->
-            assertThat(sampler.sample(List.of(first, second)))
+            assertThat(sample(first, second))
                 .containsOnly(entry("localhost", new PoolSample(8, 3, 8))));
   }
 
@@ -77,7 +77,7 @@ class PoolSamplerTest {
 
     await()
         .untilAsserted(() ->
-            assertThat(sampler.sample(List.of(pool)))
+            assertThat(sample(pool))
                 .containsOnly(
                     entry("localhost", new PoolSample(2, 0, 5)),
                     entry(address, new PoolSample(3, 0, 5))));
@@ -93,7 +93,7 @@ class PoolSamplerTest {
 
     await()
         .untilAsserted(() ->
-            assertThat(sampler.sample(List.of(first, second)))
+            assertThat(sample(first, second))
                 .containsOnly(entry("localhost", new PoolSample(3, 0, 10))));
   }
 
@@ -113,8 +113,12 @@ class PoolSamplerTest {
 
     await()
         .untilAsserted(() ->
-            assertThat(sampler.sample(List.of(failing, healthy)))
+            assertThat(sample(failing, healthy))
                 .containsOnly(entry("localhost", new PoolSample(2, 0, 5))));
+  }
+
+  private Map<String, PoolSample> sample(PoolingHttpClientConnectionManager... pools) {
+    return PoolSampler.sum(sampler.read(List.of(pools)));
   }
 
   private PoolingHttpClientConnectionManager pool(int maxPerRoute) {
@@ -132,7 +136,7 @@ class PoolSamplerTest {
     }
   }
 
-  private java.util.Map.Entry<String, PoolSample> entry(String host, PoolSample sample) {
-    return java.util.Map.entry(host + ":" + server.port(), sample);
+  private Map.Entry<String, PoolSample> entry(String host, PoolSample sample) {
+    return Map.entry(host + ":" + server.port(), sample);
   }
 }

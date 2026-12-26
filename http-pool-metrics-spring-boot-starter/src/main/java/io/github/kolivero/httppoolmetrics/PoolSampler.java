@@ -1,5 +1,6 @@
 package io.github.kolivero.httppoolmetrics;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -19,22 +20,30 @@ class PoolSampler {
 
   private final AtomicBoolean failureLogged = new AtomicBoolean();
 
-  Map<String, PoolSample> sample(List<PoolingHttpClientConnectionManager> pools) {
-    Map<String, PoolSample> totals = new HashMap<>();
+  /** Reads each pool once. A pool that cannot be read is left out. */
+  List<PoolReading> read(List<PoolingHttpClientConnectionManager> pools) {
+    List<PoolReading> readings = new ArrayList<>(pools.size());
     for (PoolingHttpClientConnectionManager pool : pools) {
       try {
-        read(pool).forEach((target, sample) -> totals.merge(target, sample, PoolSample::plus));
+        readings.add(read(pool));
       } catch (RuntimeException | LinkageError ex) {
         if (failureLogged.compareAndSet(false, true)) {
           logger.warn("Could not read a connection pool. Its numbers are left out.", ex);
         }
       }
     }
+    return readings;
+  }
+
+  static Map<String, PoolSample> sum(List<PoolReading> readings) {
+    Map<String, PoolSample> totals = new HashMap<>();
+    for (PoolReading reading : readings) {
+      reading.targets().forEach((target, sample) -> totals.merge(target, sample, PoolSample::plus));
+    }
     return totals;
   }
 
-  // Read into a map of its own, so that a pool that fails part way adds nothing.
-  private Map<String, PoolSample> read(PoolingHttpClientConnectionManager pool) {
+  private PoolReading read(PoolingHttpClientConnectionManager pool) {
     Map<String, PoolSample> samples = new HashMap<>();
     for (HttpRoute route : pool.getRoutes()) {
       PoolStats stats = pool.getStats(route);
@@ -43,7 +52,7 @@ class PoolSampler {
           new PoolSample(stats.getLeased(), stats.getPending(), pool.getMaxPerRoute(route)),
           PoolSample::plus);
     }
-    return samples;
+    return new PoolReading(samples, pool.getTotalStats().getLeased(), pool.getMaxTotal());
   }
 
   private static String target(HttpHost host) {
