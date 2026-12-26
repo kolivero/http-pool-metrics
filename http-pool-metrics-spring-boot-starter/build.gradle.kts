@@ -14,6 +14,13 @@ java {
 dependencies {
     implementation(platform(libs.spring.boot.dependencies))
     implementation(libs.spring.boot.autoconfigure)
+    implementation(libs.spring.boot.http.client)
+
+    // Optional for applications: present only if they bring it.
+    compileOnly(libs.httpclient5)
+
+    testImplementation(libs.httpclient5)
+    testImplementation(libs.spring.boot.restclient)
 
     testImplementation(libs.spring.boot.starter.test)
     testRuntimeOnly(libs.junit.platform.launcher)

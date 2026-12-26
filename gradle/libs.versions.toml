@@ -9,6 +9,10 @@ spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-depe
 
 # Versions below come from the Spring Boot BOM.
 spring-boot-autoconfigure = { module = "org.springframework.boot:spring-boot-autoconfigure" }
+spring-boot-http-client = { module = "org.springframework.boot:spring-boot-http-client" }
+spring-boot-restclient = { module = "org.springframework.boot:spring-boot-restclient" }
+httpclient5 = { module = "org.apache.httpcomponents.client5:httpclient5" }
+micrometer-core = { module = "io.micrometer:micrometer-core" }
 spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 
