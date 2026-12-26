@@ -5,6 +5,12 @@ plugins {
 
 description = "Per-host connection pool metrics for Apache HttpClient 5 in Spring Boot applications."
 
+// CI passes -PspringBootVersion to test against newer Boot lines than the one we build with.
+val springBootBom =
+    providers.gradleProperty("springBootVersion")
+        .orElse(libs.versions.spring.boot)
+        .map { "org.springframework.boot:spring-boot-dependencies:$it" }
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
@@ -12,12 +18,12 @@ java {
 }
 
 dependencies {
-    implementation(platform(libs.spring.boot.dependencies))
+    implementation(platform(springBootBom.get()))
     implementation(libs.spring.boot.autoconfigure)
     implementation(libs.spring.boot.http.client)
     implementation(libs.micrometer.core)
 
-    annotationProcessor(platform(libs.spring.boot.dependencies))
+    annotationProcessor(platform(springBootBom.get()))
     annotationProcessor(libs.spring.boot.configuration.processor)
 
     // Optional for applications: present only if they bring it.
