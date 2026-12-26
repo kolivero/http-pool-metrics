@@ -11,6 +11,8 @@ spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-depe
 spring-boot-autoconfigure = { module = "org.springframework.boot:spring-boot-autoconfigure" }
 spring-boot-http-client = { module = "org.springframework.boot:spring-boot-http-client" }
 spring-boot-restclient = { module = "org.springframework.boot:spring-boot-restclient" }
+spring-boot-micrometer-metrics = { module = "org.springframework.boot:spring-boot-micrometer-metrics" }
+spring-boot-configuration-processor = { module = "org.springframework.boot:spring-boot-configuration-processor" }
 httpclient5 = { module = "org.apache.httpcomponents.client5:httpclient5" }
 micrometer-core = { module = "io.micrometer:micrometer-core" }
 spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }

@@ -17,11 +17,15 @@ dependencies {
     implementation(libs.spring.boot.http.client)
     implementation(libs.micrometer.core)
 
+    annotationProcessor(platform(libs.spring.boot.dependencies))
+    annotationProcessor(libs.spring.boot.configuration.processor)
+
     // Optional for applications: present only if they bring it.
     compileOnly(libs.httpclient5)
 
     testImplementation(libs.httpclient5)
     testImplementation(libs.spring.boot.restclient)
+    testImplementation(libs.spring.boot.micrometer.metrics)
 
     testImplementation(libs.spring.boot.starter.test)
     testRuntimeOnly(libs.junit.platform.launcher)
