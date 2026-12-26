@@ -15,6 +15,7 @@ dependencies {
     implementation(platform(libs.spring.boot.dependencies))
     implementation(libs.spring.boot.autoconfigure)
     implementation(libs.spring.boot.http.client)
+    implementation(libs.micrometer.core)
 
     // Optional for applications: present only if they bring it.
     compileOnly(libs.httpclient5)
