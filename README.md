@@ -157,6 +157,8 @@ just limit 50    # restart the caller with a bigger pool
 just down
 ```
 
+The demo also loads the alert above, with a wait of 30 seconds instead of 5 minutes. See it fire at http://localhost:9090/alerts, and clear after `just limit 50`. There is no Alertmanager, so no notification is sent.
+
 To run it in a local Kubernetes cluster, with [kind](https://kind.sigs.k8s.io) and `kubectl`:
 
 ```bash

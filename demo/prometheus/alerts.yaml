@@ -1,0 +1,9 @@
+# The alert from the README, with a much shorter wait so that the demo shows it fire.
+groups:
+  - name: http-client-pool
+    rules:
+      - alert: HttpConnectionPoolExhausted
+        expr: max by (job, instance, target) (http_client_pool_route_pending) > 0
+        for: 30s
+        annotations:
+          summary: "Requests to {{ $labels.target }} are waiting for a connection"
