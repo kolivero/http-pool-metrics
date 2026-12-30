@@ -18,6 +18,7 @@ import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
 import org.apache.hc.core5.pool.PoolStats;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class PoolSamplerTest {
@@ -44,6 +45,7 @@ class PoolSamplerTest {
   }
 
   @Test
+  @DisplayName("Given a limit of 5, when 20 calls are in flight, then 5 are leased and 15 pending")
   void readsConnectionsInUseRequestsWaitingAndTheLimit() {
     var pool = pool(5);
 
@@ -55,6 +57,8 @@ class PoolSamplerTest {
   }
 
   @Test
+  @DisplayName(
+      "Given two pools calling one host, when they are read, then their numbers are summed")
   void sumsTwoPoolsThatCallOneHost() {
     var first = pool(5);
     var second = pool(3);
@@ -69,6 +73,8 @@ class PoolSamplerTest {
   }
 
   @Test
+  @DisplayName(
+      "Given calls to two hosts, when the pool is read, then each host has its own numbers")
   void keepsTwoHostsApart() {
     var pool = pool(5);
 
@@ -84,6 +90,8 @@ class PoolSamplerTest {
   }
 
   @Test
+  @DisplayName(
+      "Given host names that differ only in case, when the pools are read, then they are one target")
   void treatsHostNamesThatDifferOnlyInCaseAsOne() {
     var first = pool(5);
     var second = pool(5);
@@ -98,6 +106,7 @@ class PoolSamplerTest {
   }
 
   @Test
+  @DisplayName("Given one pool that throws, when all are read, then the others are still reported")
   void aFailingPoolDoesNotAffectTheOthers() {
     var healthy = pool(5);
     var failing =

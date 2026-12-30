@@ -7,6 +7,7 @@ import java.util.function.Consumer;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.client5.http.io.HttpClientConnectionManager;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.client.HttpComponentsClientHttpRequestFactoryBuilder;
@@ -31,6 +32,7 @@ class PoolRegisteringCustomizerTest {
                   RegisteringConfiguration.class));
 
   @Test
+  @DisplayName("Given two injected builders, when they are created, then two pools are registered")
   void registersOnePoolForEachInjectedBuilder() {
     contextRunner.run(context -> {
       context.getBean(RestClient.Builder.class);
@@ -41,6 +43,8 @@ class PoolRegisteringCustomizerTest {
   }
 
   @Test
+  @DisplayName(
+      "Given a team's own shared pool, when two builders use it, then it is registered once")
   void registersATeamsOwnPoolAndCountsItOnceWhenShared() {
     contextRunner
         .withUserConfiguration(OwnPoolConfiguration.class)
@@ -54,6 +58,7 @@ class PoolRegisteringCustomizerTest {
   }
 
   @Test
+  @DisplayName("Given a registrar that throws, when a client is built, then the build succeeds")
   void aFailingRegistrationDoesNotStopTheClientBeingBuilt() {
     Consumer<HttpClientConnectionManager> failing =
         manager -> {
@@ -70,6 +75,8 @@ class PoolRegisteringCustomizerTest {
 
   /** Fails clearly if an HttpClient upgrade changes this {@code @Internal} method. */
   @Test
+  @DisplayName(
+      "Given a builder with a pool, when its manager is asked for, then the pool is returned")
   void httpClientStillExposesTheConnectionManagerOfABuilder() {
     try (var pool = new PoolingHttpClientConnectionManager()) {
       var builder = HttpClientBuilder.create().setConnectionManager(pool);

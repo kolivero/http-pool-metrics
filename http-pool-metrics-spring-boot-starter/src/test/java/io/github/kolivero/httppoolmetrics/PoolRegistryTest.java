@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.lang.ref.WeakReference;
 import org.apache.hc.client5.http.impl.io.BasicHttpClientConnectionManager;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class PoolRegistryTest {
@@ -12,6 +13,7 @@ class PoolRegistryTest {
   private final PoolRegistry registry = new PoolRegistry();
 
   @Test
+  @DisplayName("Given two pools, when one is registered twice, then each pool is held once")
   void holdsEachPoolOnce() {
     try (var first = new PoolingHttpClientConnectionManager();
         var second = new PoolingHttpClientConnectionManager()) {
@@ -24,6 +26,7 @@ class PoolRegistryTest {
   }
 
   @Test
+  @DisplayName("Given a manager that does not pool, when it is registered, then it is ignored")
   void ignoresAManagerThatDoesNotPool() {
     try (var manager = new BasicHttpClientConnectionManager()) {
       registry.register(manager);
@@ -33,6 +36,7 @@ class PoolRegistryTest {
   }
 
   @Test
+  @DisplayName("Given a registered pool, when it is closed, then it is dropped")
   void dropsAClosedPool() {
     var pool = new PoolingHttpClientConnectionManager();
     registry.register(pool);
@@ -43,6 +47,8 @@ class PoolRegistryTest {
   }
 
   @Test
+  @DisplayName(
+      "Given a pool nothing else holds, when it is collected, then the registry lets it go")
   void doesNotKeepAPoolAlive() {
     var reference = registerAbandonedPool();
 

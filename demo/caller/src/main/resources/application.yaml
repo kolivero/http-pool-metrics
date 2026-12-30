@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: caller
+  threads:
+    virtual:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+
+demo:
+  downstream-url: http://localhost:8081
+  # Connections the pool allows to the downstream. 5 is HttpClient's own default.
+  max-connections-per-route: 5
+  # Callers that loop against /orders once the app is ready. 0 turns the load off.
+  callers: 50
