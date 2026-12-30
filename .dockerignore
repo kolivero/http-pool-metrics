@@ -1,0 +1,10 @@
+*
+!gradlew
+!gradle
+!gradle.properties
+!settings.gradle.kts
+!build.gradle.kts
+!http-pool-metrics-spring-boot-starter
+!demo
+**/build
+**/bin

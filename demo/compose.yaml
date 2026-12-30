@@ -1,0 +1,46 @@
+name: http-pool-metrics-demo
+
+services:
+  downstream:
+    build:
+      context: ..
+      dockerfile: demo/Dockerfile
+      target: downstream
+
+  caller:
+    build:
+      context: ..
+      dockerfile: demo/Dockerfile
+      target: caller
+    environment:
+      DEMO_DOWNSTREAM_URL: http://downstream:8081
+      DEMO_MAX_CONNECTIONS_PER_ROUTE: ${DEMO_MAX_CONNECTIONS_PER_ROUTE:-5}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - downstream
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    volumes:
+      - ./prometheus/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+
+  grafana:
+    image: grafana/grafana:13.4.1
+    environment:
+      # No login, for a local demo only: the ports are bound to this machine.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:3000/api/health"]
+      interval: 2s
+      retries: 30
+    depends_on:
+      - prometheus
