@@ -1,4 +1,6 @@
 compose := "docker compose -f demo/compose.yaml"
+cluster := "http-pool-metrics"
+kubectl := "kubectl --context kind-" + cluster
 
 # List the available commands
 default:
@@ -32,3 +34,27 @@ logs:
 # Stop the demo and remove its containers
 down:
     {{ compose }} down
+
+# Run the demo in a local Kubernetes cluster, with the downstream behind a Service
+k8s-up:
+    kind get clusters --quiet | grep -qx {{ cluster }} || kind create cluster --name {{ cluster }} --wait 2m
+    {{ compose }} build caller downstream
+    kind load docker-image --name {{ cluster }} http-pool-metrics-demo-caller:latest http-pool-metrics-demo-downstream:latest
+    {{ kubectl }} apply -f demo/k8s/demo.yaml
+    {{ kubectl }} rollout restart deployment
+    {{ kubectl }} rollout status deployment/downstream --timeout 2m
+    {{ kubectl }} rollout status deployment/caller --timeout 2m
+
+# Show the pool metrics of every caller pod
+k8s-metrics:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for pod in $({{ kubectl }} get pods -l app=caller --field-selector status.phase=Running -o name); do
+        echo "$pod"
+        {{ kubectl }} get --raw "/api/v1/namespaces/default/pods/${pod#pod/}:8080/proxy/actuator/prometheus" |
+            grep '^http_client_pool'
+    done
+
+# Delete the local cluster
+k8s-down:
+    kind delete cluster --name {{ cluster }}
